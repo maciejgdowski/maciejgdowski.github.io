@@ -445,12 +445,12 @@
       <select
         class="ctrl-select"
         id="scanCap"
-        title="How many catalog items to price-check per scan"
+        title="Maximum number of in-budget items to include in a game"
       >
-        <option value="30" selected>Scan 30 items</option>
-        <option value="60">Scan 60 items</option>
-        <option value="120">Scan 120 items</option>
-        <option value="9999">Scan ALL (high credits)</option>
+        <option value="30" selected>Play up to 30 in-budget items</option>
+        <option value="60">Play up to 60 in-budget items</option>
+        <option value="120">Play up to 120 in-budget items</option>
+        <option value="9999">Play all in-budget items (high credits)</option>
       </select>
       <button class="util-btn weights" id="weightsBtn">Wear Weights</button>
       <button class="util-btn sync" id="scanBtn">Scan Catalog Prices</button>
@@ -828,44 +828,17 @@
 
         const cap = Number(document.getElementById("scanCap").value) || 30;
         const uncachedKnives = catalog.filter(
-          (item) => item.type === "knife" && !priceMap[item.hash],
+          (item) =>
+            (state.cat === "all" || state.cat === "knife") &&
+            item.type === "knife" &&
+            !priceMap[item.hash],
         );
         const uncachedGloves = catalog.filter(
-          (item) => item.type === "glove" && !priceMap[item.hash],
+          (item) =>
+            (state.cat === "all" || state.cat === "glove") &&
+            item.type === "glove" &&
+            !priceMap[item.hash],
         );
-
-        const half = Math.ceil(cap / 2);
-        const pickedKnives = weightedPickSample(uncachedKnives, half);
-        const pickedGloves = weightedPickSample(uncachedGloves, cap - pickedKnives.length);
-
-        if (pickedKnives.length + pickedGloves.length < cap) {
-          const pickedSet = new Set([...pickedKnives, ...pickedGloves].map((i) => i.hash));
-          const remaining = cap - pickedSet.size;
-          const extraKnives = uncachedKnives.filter((i) => !pickedSet.has(i.hash));
-          const extraGloves = uncachedGloves.filter((i) => !pickedSet.has(i.hash));
-          if (extraKnives.length > 0) {
-            pickedKnives.push(...weightedPickSample(extraKnives, remaining));
-          } else if (extraGloves.length > 0) {
-            pickedGloves.push(...weightedPickSample(extraGloves, remaining));
-          }
-        }
-
-        const targets = [];
-        for (let i = 0; i < Math.max(pickedKnives.length, pickedGloves.length); i++) {
-          if (pickedKnives[i]) targets.push(pickedKnives[i]);
-          if (pickedGloves[i]) targets.push(pickedGloves[i]);
-        }
-
-        if (targets.length === 0) {
-          const priced = Object.values(priceMap).filter((v) => v && !v.missing).length;
-          setStatus(
-            `<span class="live">● No uncached items left for current wear weights</span> (${priced} with live prices).`,
-          );
-          isScanning = false;
-          scanBtn.disabled = false;
-          startGame();
-          return;
-        }
 
         let done = 0;
         let found = 0;
@@ -873,10 +846,61 @@
         const concurrency = 3;
 
         try {
-          for (let i = 0; i < targets.length; i += concurrency) {
-            const batch = targets.slice(i, i + concurrency);
+          while (getInBudgetPool().length < cap) {
+            const needed = cap - getInBudgetPool().length;
+            const batchSize = Math.min(concurrency, needed);
+            const targets = [];
+
+            if (state.cat === "knife") {
+              targets.push(...weightedPickSample(uncachedKnives, batchSize));
+            } else if (state.cat === "glove") {
+              targets.push(...weightedPickSample(uncachedGloves, batchSize));
+            } else {
+              const pickedKnives = weightedPickSample(
+                uncachedKnives,
+                Math.ceil(batchSize / 2),
+              );
+              const pickedGloves = weightedPickSample(
+                uncachedGloves,
+                batchSize - pickedKnives.length,
+              );
+              targets.push(...pickedKnives, ...pickedGloves);
+
+              const pickedHashes = new Set(targets.map((item) => item.hash));
+              const remaining = batchSize - targets.length;
+              if (remaining > 0) {
+                targets.push(
+                  ...weightedPickSample(
+                    uncachedKnives.filter((item) => !pickedHashes.has(item.hash)),
+                    remaining,
+                  ),
+                );
+              }
+              if (targets.length < batchSize) {
+                const updatedPickedHashes = new Set(targets.map((item) => item.hash));
+                targets.push(
+                  ...weightedPickSample(
+                    uncachedGloves.filter(
+                      (item) => !updatedPickedHashes.has(item.hash),
+                    ),
+                    batchSize - targets.length,
+                  ),
+                );
+              }
+            }
+
+            if (targets.length === 0) break;
+
+            const targetHashes = new Set(targets.map((item) => item.hash));
+            for (let i = uncachedKnives.length - 1; i >= 0; i--) {
+              if (targetHashes.has(uncachedKnives[i].hash)) uncachedKnives.splice(i, 1);
+            }
+            for (let i = uncachedGloves.length - 1; i >= 0; i--) {
+              if (targetHashes.has(uncachedGloves[i].hash)) uncachedGloves.splice(i, 1);
+            }
+
             const results = await Promise.all(
-              batch.map(async (item) => {
+              targets.map(async (item) => {
                 const p = await fetchItemListing(item.hash);
                 return { item, p };
               }),
@@ -887,18 +911,27 @@
               if (p.missing) missing++;
               else found++;
             }
-            done += batch.length;
+            done += targets.length;
             savePriceCache();
             setStatus(
-              `Scanning 50/50 (weighted wears)... ${done}/${targets.length} checked (${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`,
+              `Scanning selected category (weighted wears)... ${done} checked (${getInBudgetPool().length}/${cap} in budget, ${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`,
             );
             await new Promise((r) => setTimeout(r, BATCH_DELAY_MS));
           }
 
           const totalPriced = Object.values(priceMap).filter((v) => v && !v.missing).length;
-          setStatus(
-            `<span class="live">● Scan complete</span> (${totalPriced} live-priced items cached • filter &le; ${state.maxPrice} PLN)`,
-          );
+          const inBudgetCount = getInBudgetPool().length;
+          if (inBudgetCount >= cap) {
+            setStatus(
+              `<span class="live">● Scan complete</span> (${inBudgetCount} in-budget items • ${totalPriced} live-priced items cached • filter &le; ${state.maxPrice} PLN)`,
+            );
+          } else {
+            const categoryLabel =
+              state.cat === "all" ? "items" : state.cat === "knife" ? "knives" : "gloves";
+            setStatus(
+              `<span class="warn">Scan complete: ${inBudgetCount}/${cap} in-budget items found.</span> No more eligible ${categoryLabel} available at the selected wear weights (${totalPriced} live-priced items cached).`,
+            );
+          }
           startGame();
         } catch (err) {
           savePriceCache();
@@ -922,7 +955,13 @@
             if (typeof activePrice !== "number" || activePrice > state.maxPrice) return null;
             return { ...item, market: p.market, steam: p.steam };
           })
-          .filter((item) => item && (state.cat === "all" || item.type === state.cat));
+          .filter(
+            (item) =>
+              item &&
+              (state.cat === "all" || item.type === state.cat) &&
+              getWearWeight(item.wear) > 0,
+          )
+          .slice(0, Number(document.getElementById("scanCap").value) || 30);
       }
 
       function buildBalancedPool(items, maxPrice, cat) {
@@ -1118,6 +1157,7 @@
         state.maxPrice = Number(e.target.value);
         startGame();
       });
+      document.getElementById("scanCap").addEventListener("change", startGame);
 
       document.getElementById("browseBtn").addEventListener("click", () => {
         const pool = getInBudgetPool().sort(
