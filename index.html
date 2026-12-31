@@ -1,634 +1,1025 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CS2 Skin Battle — Dynamic Knives & Gloves</title>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #1a1d27;
-      --card-hover: #222634;
-      --border: #2c3142;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-dim: rgba(245, 158, 11, 0.15);
-      --green: #10b981;
-      --blue: #38bdf8;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-    }
-    header { width: 100%; max-width: 920px; text-align: center; margin-bottom: 14px; }
-    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-    h1 span { color: var(--accent); }
-    .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>CS2 Skin Battle — Dynamic Knives & Gloves</title>
+    <style>
+      :root {
+        --bg: #0f1117;
+        --card: #1a1d27;
+        --card-hover: #222634;
+        --border: #2c3142;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #f59e0b;
+        --accent-dim: rgba(245, 158, 11, 0.15);
+        --green: #10b981;
+        --blue: #38bdf8;
+        --red: #ef4444;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px;
+      }
+      header {
+        width: 100%;
+        max-width: 920px;
+        text-align: center;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 4px;
+      }
 
-    .controls {
-      width: 100%;
-      max-width: 920px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .btn-group {
-      display: inline-flex;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-    .ctrl-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .ctrl-btn.active { background: var(--accent); color: #000; }
-    select.ctrl-select, .util-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .util-btn:hover { background: var(--card-hover); }
-    .util-btn.sync { border-color: rgba(16, 185, 129, 0.5); color: var(--green); }
-    .util-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .controls {
+        width: 100%;
+        max-width: 920px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+      .btn-group {
+        display: inline-flex;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+      }
+      .ctrl-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ctrl-btn.active {
+        background: var(--accent);
+        color: #000;
+      }
+      select.ctrl-select,
+      .util-btn {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .util-btn:hover {
+        background: var(--card-hover);
+      }
+      .util-btn.sync {
+        border-color: rgba(16, 185, 129, 0.5);
+        color: var(--green);
+      }
+      .util-btn.weights {
+        border-color: rgba(245, 158, 11, 0.45);
+        color: var(--accent);
+      }
+      .util-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
 
-    .api-bar {
-      width: 100%;
-      max-width: 920px;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      min-height: 20px;
-    }
-    .live { color: var(--green); font-weight: 600; }
-    .warn { color: var(--accent); }
-    .err { color: var(--red); }
+      .api-bar {
+        width: 100%;
+        max-width: 920px;
+        text-align: center;
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+        min-height: 20px;
+      }
+      .live {
+        color: var(--green);
+        font-weight: 600;
+      }
+      .warn {
+        color: var(--accent);
+      }
+      .err {
+        color: var(--red);
+      }
 
-    .status-bar {
-      width: 100%;
-      max-width: 920px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-      padding: 0 4px;
-    }
-    .progress-wrap {
-      flex: 1;
-      height: 6px;
-      background: var(--card);
-      border-radius: 99px;
-      margin: 0 12px;
-      overflow: hidden;
-    }
-    .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+      .status-bar {
+        width: 100%;
+        max-width: 920px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 12px;
+        padding: 0 4px;
+      }
+      .progress-wrap {
+        flex: 1;
+        height: 6px;
+        background: var(--card);
+        border-radius: 99px;
+        margin: 0 12px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.25s ease;
+      }
 
-    .arena {
-      width: 100%;
-      max-width: 920px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      position: relative;
-    }
-    @media (min-width: 680px) { .arena { grid-template-columns: 1fr 1fr; gap: 20px; } }
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
-      position: relative;
-    }
-    .card:active { transform: scale(0.98); }
-    .card:hover { border-color: var(--accent); background: var(--card-hover); }
-    .badge-type {
-      position: absolute; top: 12px; left: 12px;
-      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 6px;
-      background: var(--accent-dim); color: var(--accent);
-    }
-    .badge-wear {
-      position: absolute; top: 12px; right: 12px;
-      font-size: 0.7rem; font-weight: 600;
-      padding: 3px 8px; border-radius: 6px;
-      background: rgba(255,255,255,0.06); color: var(--muted);
-    }
-    .img-wrap {
-      width: 100%; height: 170px;
-      display: flex; align-items: center; justify-content: center;
-      margin: 22px 0 12px;
-    }
-    .img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.5)); }
-    .skin-name { font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
-    .price-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 0.85rem; }
-    .price-pill { padding: 4px 10px; border-radius: 8px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: var(--green); }
-    .price-pill.steam { background: rgba(56, 189, 248, 0.14); color: var(--blue); }
-    .vs-badge { display: none; }
-    @media (min-width: 680px) {
+      .arena {
+        width: 100%;
+        max-width: 920px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        position: relative;
+      }
+      @media (min-width: 680px) {
+        .arena {
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        cursor: pointer;
+        transition:
+          transform 0.12s,
+          border-color 0.15s,
+          background 0.15s;
+        position: relative;
+      }
+      .card:active {
+        transform: scale(0.98);
+      }
+      .card:hover {
+        border-color: var(--accent);
+        background: var(--card-hover);
+      }
+      .badge-type {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+      .badge-wear {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+      }
+      .img-wrap {
+        width: 100%;
+        height: 170px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 22px 0 12px;
+      }
+      .img-wrap img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+      }
+      .skin-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 10px;
+      }
+      .price-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+      }
+      .price-pill {
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--green);
+      }
+      .price-pill.steam {
+        background: rgba(56, 189, 248, 0.14);
+        color: var(--blue);
+      }
       .vs-badge {
-        display: flex; align-items: center; justify-content: center;
-        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-        width: 40px; height: 40px; border-radius: 50%;
-        background: var(--bg); border: 2px solid var(--accent); color: var(--accent);
-        font-weight: 900; font-size: 0.85rem; z-index: 2; pointer-events: none;
+        display: none;
       }
-    }
+      @media (min-width: 680px) {
+        .vs-badge {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: var(--bg);
+          border: 2px solid var(--accent);
+          color: var(--accent);
+          font-weight: 900;
+          font-size: 0.85rem;
+          z-index: 2;
+          pointer-events: none;
+        }
+      }
 
-    .winner-view {
-      width: 100%; max-width: 520px; background: var(--card);
-      border: 2px solid var(--accent); border-radius: 18px;
-      padding: 24px 18px; text-align: center; display: none;
-    }
-    .winner-view h2 { color: var(--accent); font-size: 1.4rem; margin-bottom: 6px; }
-    .winner-view .img-wrap { height: 210px; }
-    .winner-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
-    .btn-primary, .btn-secondary {
-      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-      cursor: pointer; text-decoration: none; border: none;
-    }
-    .btn-primary { background: var(--accent); color: #000; }
-    .btn-secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+      .winner-view {
+        width: 100%;
+        max-width: 520px;
+        background: var(--card);
+        border: 2px solid var(--accent);
+        border-radius: 18px;
+        padding: 24px 18px;
+        text-align: center;
+        display: none;
+      }
+      .winner-view h2 {
+        color: var(--accent);
+        font-size: 1.4rem;
+        margin-bottom: 6px;
+      }
+      .winner-view .img-wrap {
+        height: 210px;
+      }
+      .winner-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+      .btn-primary,
+      .btn-secondary {
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        border: none;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #000;
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 680px; max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .modal-header {
-      padding: 14px 18px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .modal-body { padding: 12px 18px; overflow-y: auto; font-size: 0.85rem; }
-    .pool-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 8px;
-    }
-    .pool-item a { color: var(--blue); text-decoration: none; font-size: 0.78rem; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>CS2 <span>Skin Battle</span></h1>
-    <div class="subtitle">Dynamic knife & glove catalog — scans live prices via proxy and filters to your PLN budget</div>
-  </header>
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 100;
+      }
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 680px;
+        max-height: 82vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .modal.compact {
+        max-width: 460px;
+      }
+      .modal-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .modal-body {
+        padding: 14px 18px;
+        overflow-y: auto;
+        font-size: 0.85rem;
+      }
+      .pool-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        gap: 8px;
+      }
+      .pool-item a {
+        color: var(--blue);
+        text-decoration: none;
+        font-size: 0.78rem;
+      }
 
-  <div class="controls">
-    <div class="btn-group" id="catGroup">
-      <button class="ctrl-btn active" data-cat="all">All</button>
-      <button class="ctrl-btn" data-cat="knife">Knives</button>
-      <button class="ctrl-btn" data-cat="glove">Gloves</button>
-    </div>
-    <div class="btn-group" id="srcGroup">
-      <button class="ctrl-btn active" data-src="market">Marketplace</button>
-      <button class="ctrl-btn" data-src="steam">Steam</button>
-    </div>
-    <select class="ctrl-select" id="maxPrice">
-      <option value="250">&le; 250 PLN</option>
-      <option value="300">&le; 300 PLN</option>
-      <option value="350">&le; 350 PLN</option>
-      <option value="400" selected>&le; 400 PLN</option>
-      <option value="500">&le; 500 PLN</option>
-      <option value="600">&le; 600 PLN</option>
-    </select>
-    <select class="ctrl-select" id="scanCap" title="How many catalog items to price-check per scan">
-      <option value="30" selected>Scan 30 items</option>
-      <option value="60">Scan 60 items</option>
-      <option value="120">Scan 120 items</option>
-      <option value="9999">Scan ALL (high credits)</option>
-    </select>
-    <button class="util-btn sync" id="scanBtn">Scan Catalog Prices</button>
-    <button class="util-btn" id="browseBtn">Browse In-Budget</button>
-    <button class="util-btn" id="clearCacheBtn">Clear Cache</button>
-    <button class="util-btn" id="restartBtn">Restart</button>
-  </div>
-
-  <div class="api-bar" id="apiStatus">Loading dynamic knife & glove catalog...</div>
-
-  <div class="status-bar">
-    <span id="roundText">Round 1</span>
-    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-    <span id="poolCountText">0 skins</span>
-  </div>
-
-  <main class="arena" id="arena">
-    <div class="vs-badge">VS</div>
-    <div class="card" id="cardLeft"></div>
-    <div class="card" id="cardRight"></div>
-  </main>
-
-  <section class="winner-view" id="winnerView"></section>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <strong>In-Budget Dynamic Pool</strong>
-        <button class="util-btn" id="closeModal">Close</button>
+      .weight-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        gap: 12px;
+      }
+      .weight-row label {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .weight-pct {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      .weight-input {
+        width: 72px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 6px 8px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .weight-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>CS2 <span>Skin Battle</span></h1>
+      <div class="subtitle">
+        Dynamic knife & glove catalog — scans live prices via proxy with weighted wear sampling
       </div>
-      <div class="modal-body" id="modalBody"></div>
+    </header>
+
+    <div class="controls">
+      <div class="btn-group" id="catGroup">
+        <button class="ctrl-btn active" data-cat="all">All</button>
+        <button class="ctrl-btn" data-cat="knife">Knives</button>
+        <button class="ctrl-btn" data-cat="glove">Gloves</button>
+      </div>
+      <div class="btn-group" id="srcGroup">
+        <button class="ctrl-btn active" data-src="market">Marketplace</button>
+        <button class="ctrl-btn" data-src="steam">Steam</button>
+      </div>
+      <select class="ctrl-select" id="maxPrice">
+        <option value="250">&le; 250 PLN</option>
+        <option value="300">&le; 300 PLN</option>
+        <option value="350">&le; 350 PLN</option>
+        <option value="400" selected>&le; 400 PLN</option>
+        <option value="500">&le; 500 PLN</option>
+        <option value="600">&le; 600 PLN</option>
+      </select>
+      <select
+        class="ctrl-select"
+        id="scanCap"
+        title="How many catalog items to price-check per scan"
+      >
+        <option value="30" selected>Scan 30 items</option>
+        <option value="60">Scan 60 items</option>
+        <option value="120">Scan 120 items</option>
+        <option value="9999">Scan ALL (high credits)</option>
+      </select>
+      <button class="util-btn weights" id="weightsBtn">Wear Weights</button>
+      <button class="util-btn sync" id="scanBtn">Scan Catalog Prices</button>
+      <button class="util-btn" id="browseBtn">Browse In-Budget</button>
+      <button class="util-btn" id="clearCacheBtn">Clear Cache</button>
+      <button class="util-btn" id="restartBtn">Restart</button>
     </div>
-  </div>
 
-  <script>
-    // =========================================================================
-    // CONFIGURATION (GitHub Pages + Cloudflare Worker proxy)
-    // =========================================================================
-    const PROXY_URL = "https://hello-world.maciekgdowski.workers.dev";
-    const MARKET_SOURCE = "CSFLOAT";
-    const STEAM_SOURCE = "STEAMCOMMUNITY";
-    const PRICE_CACHE_KEY = "cs2_dynamic_prices_v2";
-    const PRICE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-    const BATCH_DELAY_MS = 350;
+    <div class="api-bar" id="apiStatus">Loading dynamic knife & glove catalog...</div>
 
-    let usdToPln = 4.19;
-    let catalog = [];
-    let priceMap = {}; // hash -> { market, steam, ts } | { missing: true, ts }
-    let isScanning = false;
+    <div class="status-bar">
+      <span id="roundText">Round 1</span>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <span id="poolCountText">0 skins</span>
+    </div>
 
-    let state = {
-      cat: 'all',
-      src: 'market',
-      maxPrice: 400,
-      queue: [],
-      left: null,
-      right: null,
-      total: 0,
-      round: 1
-    };
+    <main class="arena" id="arena">
+      <div class="vs-badge">VS</div>
+      <div class="card" id="cardLeft"></div>
+      <div class="card" id="cardRight"></div>
+    </main>
 
-    const apiStatusEl = document.getElementById('apiStatus');
-    const scanBtn = document.getElementById('scanBtn');
+    <section class="winner-view" id="winnerView"></section>
 
-    function hasProxy() {
-      const raw = (PROXY_URL || '').trim();
-      return raw.length > 0 && !raw.includes('YOUR-WORKER-NAME');
-    }
+    <!-- Browse Pool Modal -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">
+        <div class="modal-header">
+          <strong>In-Budget Dynamic Pool</strong>
+          <button class="util-btn" id="closeModal">Close</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
 
-    function buildProxyUrl(marketHashName) {
-      const raw = PROXY_URL.trim();
-      const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-      const url = new URL(normalized);
-      url.searchParams.set("market_hash_name", marketHashName);
-      url.searchParams.append("markets", MARKET_SOURCE);
-      url.searchParams.append("markets", STEAM_SOURCE);
-      url.searchParams.set("currency", "USD");
-      return url.toString();
-    }
+    <!-- Wear Weights Modal -->
+    <div class="modal-backdrop" id="weightsBackdrop">
+      <div class="modal compact">
+        <div class="modal-header">
+          <strong>Wear Fetch Probabilities</strong>
+          <button class="util-btn" id="closeWeights">Close</button>
+        </div>
+        <div class="modal-body">
+          <p class="subtitle" style="margin-bottom: 10px">
+            Higher weight = more likely to be picked when scanning. Set to
+            <strong>0</strong> to skip a wear.
+          </p>
+          <div id="weightsList"></div>
+          <div class="weight-actions">
+            <button class="util-btn" id="resetWeightsBtn">Reset Defaults</button>
+            <button
+              class="btn-primary"
+              id="saveWeightsBtn"
+              style="padding: 7px 14px; font-size: 0.82rem"
+            >
+              Save Weights
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    function setStatus(html) {
-      apiStatusEl.innerHTML = html;
-    }
+    <script>
+      // =========================================================================
+      // CONFIGURATION (GitHub Pages + Cloudflare Worker proxy)
+      // =========================================================================
+      const PROXY_URL = "https://hello-world.maciekgdowski.workers.dev";
+      const MARKET_SOURCE = "CSFLOAT";
+      const STEAM_SOURCE = "STEAMCOMMUNITY";
+      const PRICE_CACHE_KEY = "cs2_dynamic_prices_v2";
+      const WEIGHTS_CACHE_KEY = "cs2_wear_weights_v1";
+      const PRICE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+      const BATCH_DELAY_MS = 350;
 
-    function loadPriceCache() {
-      try {
-        const raw = localStorage.getItem(PRICE_CACHE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (!parsed || Date.now() - parsed.ts > PRICE_CACHE_TTL_MS) return;
-        if (typeof parsed.rate === 'number') usdToPln = parsed.rate;
-        priceMap = parsed.prices || {};
-      } catch (e) {
-        console.warn('Cache read failed:', e);
-      }
-    }
-
-    function savePriceCache() {
-      try {
-        localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify({
-          ts: Date.now(),
-          rate: usdToPln,
-          prices: priceMap
-        }));
-      } catch (e) {
-        console.warn('Cache write failed:', e);
-      }
-    }
-
-    async function fetchUsdToPln() {
-      try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data?.rates?.PLN) usdToPln = Number(data.rates.PLN);
-      } catch (_) {}
-    }
-
-    function classifyItem(name) {
-      const lower = name.toLowerCase();
-      if (lower.includes('glove') || lower.includes('hand wraps')) return 'glove';
-      if (lower.includes('knife') || lower.includes('karambit') || lower.includes('bayonet') || lower.includes('daggers')) return 'knife';
-      return null;
-    }
-
-    function extractWearShort(marketHashName) {
-      if (marketHashName.includes('(Factory New)')) return 'FN';
-      if (marketHashName.includes('(Minimal Wear)')) return 'MW';
-      if (marketHashName.includes('(Field-Tested)')) return 'FT';
-      if (marketHashName.includes('(Well-Worn)')) return 'WW';
-      if (marketHashName.includes('(Battle-Scarred)')) return 'BS';
-      return 'VANILLA';
-    }
-
-    async function loadDynamicCatalog() {
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json');
-        const data = await res.json();
-        const seen = new Set();
-        const items = [];
-        const budgetWears = [
-          { code: 'BS', full: 'Battle-Scarred' },
-          { code: 'FT', full: 'Field-Tested' }
-        ];
-
-        for (const entry of data) {
-          const rawName = entry.market_hash_name || entry.name;
-          if (!rawName || !rawName.startsWith('★')) continue;
-          const type = classifyItem(rawName);
-          if (!type) continue;
-
-          const baseHash = rawName.startsWith('★ ') ? rawName : `★ ${rawName}`;
-          const wear = extractWearShort(baseHash);
-          const hasExplicitWear = wear !== 'VANILLA';
-          const isVanillaKnife = type === 'knife' && !baseHash.includes('|');
-
-          const candidates = (hasExplicitWear || isVanillaKnife)
-            ? [{ hash: baseHash, wear }]
-            : budgetWears.map(w => ({ hash: `${baseHash} (${w.full})`, wear: w.code }));
-
-          for (const c of candidates) {
-            if (type === 'glove' && c.wear === 'VANILLA') continue;
-            if (seen.has(c.hash)) continue;
-            seen.add(c.hash);
-
-            items.push({
-              hash: c.hash,
-              displayName: c.hash.replace(/^★\s*/, '').replace(/\s*\([^)]+\)$/, ''),
-              wear: c.wear,
-              type,
-              image: entry.image || null
-            });
-          }
-        }
-
-        const wearRank = { BS: 0, WW: 1, FT: 2, VANILLA: 3, MW: 4, FN: 5 };
-        items.sort((a, b) => (wearRank[a.wear] ?? 9) - (wearRank[b.wear] ?? 9));
-        catalog = items;
-
-        const pricedCount = catalog.filter(i => priceMap[i.hash] && !priceMap[i.hash].missing).length;
-        setStatus(
-          `Catalog loaded: <strong>${catalog.length}</strong> knives & gloves • ` +
-          `<span class="live">${pricedCount}</span> live-priced in cache` +
-          (hasProxy() ? '' : ' • <span class="warn">Set PROXY_URL to your https://*.workers.dev URL</span>')
-        );
-        startGame();
-      } catch (e) {
-        console.error(e);
-        setStatus(`<span class="err">Failed to load dynamic catalog.</span>`);
-      }
-    }
-
-    async function fetchItemListing(hash) {
-      const url = buildProxyUrl(hash);
-      const res = await fetch(url);
-      if (res.status === 404) return { missing: true, ts: Date.now() };
-      if (res.status === 403) throw new Error('Proxy/API key rejected (403)');
-      if (res.status === 429) throw new Error('Rate limit or quota reached (429)');
-      if (!res.ok) return null;
-
-      const data = await res.json();
-      if (!Array.isArray(data?.listings) || data.listings.length === 0) {
-        return { missing: true, ts: Date.now() };
-      }
-
-      let market = null;
-      let steam = null;
-      for (const row of data.listings) {
-        if (typeof row.ask_price !== 'number') continue;
-        const pln = Math.round(row.ask_price * usdToPln);
-        if (row.market === MARKET_SOURCE) market = pln;
-        if (row.market === STEAM_SOURCE) steam = pln;
-      }
-      if (market === null && steam === null) return { missing: true, ts: Date.now() };
-      return { market, steam, ts: Date.now() };
-    }
-
-    async function scanCatalogPrices() {
-      if (isScanning) return;
-      if (!hasProxy()) {
-        setStatus(`<span class="warn">Set <code>PROXY_URL</code> to your <code>https://*.workers.dev</code> URL first.</span>`);
-        return;
-      }
-      if (catalog.length === 0) return;
-
-      isScanning = true;
-      scanBtn.disabled = true;
-      await fetchUsdToPln();
-
-      const cap = Number(document.getElementById('scanCap').value) || 30;
-      const uncachedKnives = shuffle(catalog.filter(item => item.type === 'knife' && !priceMap[item.hash]));
-      const uncachedGloves = shuffle(catalog.filter(item => item.type === 'glove' && !priceMap[item.hash]));
-
-      const half = Math.ceil(cap / 2);
-      const pickedKnives = uncachedKnives.slice(0, half);
-      const pickedGloves = uncachedGloves.slice(0, cap - pickedKnives.length);
-
-      if (pickedKnives.length + pickedGloves.length < cap) {
-        const remaining = cap - (pickedKnives.length + pickedGloves.length);
-        if (uncachedKnives.length > pickedKnives.length) {
-          pickedKnives.push(...uncachedKnives.slice(pickedKnives.length, pickedKnives.length + remaining));
-        } else if (uncachedGloves.length > pickedGloves.length) {
-          pickedGloves.push(...uncachedGloves.slice(pickedGloves.length, pickedGloves.length + remaining));
-        }
-      }
-
-      const targets = [];
-      for (let i = 0; i < Math.max(pickedKnives.length, pickedGloves.length); i++) {
-        if (pickedKnives[i]) targets.push(pickedKnives[i]);
-        if (pickedGloves[i]) targets.push(pickedGloves[i]);
-      }
-
-      if (targets.length === 0) {
-        const priced = Object.values(priceMap).filter(v => v && !v.missing).length;
-        setStatus(`<span class="live">● All ${catalog.length} catalog items checked</span> (${priced} with live prices).`);
-        isScanning = false;
-        scanBtn.disabled = false;
-        startGame();
-        return;
-      }
-
-      let done = 0;
-      let found = 0;
-      let missing = 0;
-      const concurrency = 3;
-
-      try {
-        for (let i = 0; i < targets.length; i += concurrency) {
-          const batch = targets.slice(i, i + concurrency);
-          const results = await Promise.all(
-            batch.map(async item => {
-              const p = await fetchItemListing(item.hash);
-              return { item, p };
-            })
-          );
-          for (const { item, p } of results) {
-            if (!p) continue;
-            priceMap[item.hash] = p;
-            if (p.missing) missing++;
-            else found++;
-          }
-          done += batch.length;
-          savePriceCache();
-          setStatus(`Scanning 50/50 via proxy... ${done}/${targets.length} checked (${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`);
-          await new Promise(r => setTimeout(r, BATCH_DELAY_MS));
-        }
-
-        const totalPriced = Object.values(priceMap).filter(v => v && !v.missing).length;
-        setStatus(`<span class="live">● Scan complete</span> (${totalPriced} live-priced items cached • filter &le; ${state.maxPrice} PLN)`);
-        startGame();
-      } catch (err) {
-        savePriceCache();
-        const totalPriced = Object.values(priceMap).filter(v => v && !v.missing).length;
-        setStatus(`<span class="err">Scan stopped: ${err.message}.</span> Showing ${totalPriced} cached items.`);
-        startGame();
-      } finally {
-        isScanning = false;
-        scanBtn.disabled = false;
-      }
-    }
-
-    function getInBudgetPool() {
-      return catalog
-        .map(item => {
-          const p = priceMap[item.hash];
-          if (!p || p.missing) return null;
-          const activePrice = state.src === 'market' ? p.market : p.steam;
-          if (typeof activePrice !== 'number' || activePrice > state.maxPrice) return null;
-          return { ...item, market: p.market, steam: p.steam };
-        })
-        .filter(item => item && (state.cat === 'all' || item.type === state.cat));
-    }
-
-    function buildBalancedPool(items, maxPrice, cat) {
-      const splitAndMix = (list) => {
-        const shuffled = shuffle(list);
-        const high = shuffled.filter(s => {
-          const p = state.src === 'market' ? s.market : s.steam;
-          return p >= maxPrice * 0.65;
-        });
-        const low = shuffled.filter(s => {
-          const p = state.src === 'market' ? s.market : s.steam;
-          return p < maxPrice * 0.65;
-        });
-        const mixed = [];
-        let hi = 0, lo = 0;
-        while (hi < high.length || lo < low.length) {
-          if (hi < high.length) mixed.push(high[hi++]);
-          if (hi < high.length) mixed.push(high[hi++]);
-          if (lo < low.length) mixed.push(low[lo++]);
-        }
-        return mixed;
+      // Default wear weights: bigger value = more likely to be fetched
+      const DEFAULT_WEAR_WEIGHTS = {
+        BS: 1, // Battle-Scarred
+        WW: 2, // Well-Worn
+        FT: 3, // Field-Tested
+        MW: 5, // Minimal Wear
+        FN: 4, // Factory New
       };
 
-      if (cat !== 'all') {
-        return splitAndMix(items);
+      const WEAR_META = [
+        { code: "BS", full: "Battle-Scarred" },
+        { code: "WW", full: "Well-Worn" },
+        { code: "FT", full: "Field-Tested" },
+        { code: "MW", full: "Minimal Wear" },
+        { code: "FN", full: "Factory New" },
+      ];
+
+      let wearWeights = { ...DEFAULT_WEAR_WEIGHTS };
+      let usdToPln = 4.19;
+      let catalog = [];
+      let priceMap = {}; // hash -> { market, steam, ts } | { missing: true, ts }
+      let isScanning = false;
+
+      let state = {
+        cat: "all",
+        src: "market",
+        maxPrice: 400,
+        queue: [],
+        left: null,
+        right: null,
+        total: 0,
+        round: 1,
+      };
+
+      const apiStatusEl = document.getElementById("apiStatus");
+      const scanBtn = document.getElementById("scanBtn");
+
+      function loadWearWeights() {
+        try {
+          const raw = localStorage.getItem(WEIGHTS_CACHE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          for (const { code } of WEAR_META) {
+            const val = Number(parsed?.[code]);
+            if (Number.isFinite(val) && val >= 0) wearWeights[code] = val;
+          }
+        } catch (_) {}
       }
 
-      const knives = splitAndMix(items.filter(s => s.type === 'knife'));
-      const gloves = splitAndMix(items.filter(s => s.type === 'glove'));
-      const balanced = [];
-      const maxPairs = Math.max(knives.length, gloves.length);
-      for (let i = 0; i < maxPairs; i++) {
-        if (knives[i]) balanced.push(knives[i]);
-        if (gloves[i]) balanced.push(gloves[i]);
+      function saveWearWeights() {
+        try {
+          localStorage.setItem(WEIGHTS_CACHE_KEY, JSON.stringify(wearWeights));
+        } catch (_) {}
       }
-      return balanced;
-    }
 
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+      function getWearWeight(wearCode) {
+        if (wearCode === "VANILLA") return Math.max(0.1, Number(wearWeights.FT) || 1);
+        const val = Number(wearWeights[wearCode]);
+        return Number.isFinite(val) && val > 0 ? val : 0;
       }
-      return a;
-    }
 
-    function csgoskinsUrl(name) {
-      const slug = name.toLowerCase().replace(/\s*\|\s*/g, '-').replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-      return `https://csgoskins.gg/items/${slug}`;
-    }
+      function weightedPickSample(items, count) {
+        const pool = items.filter((item) => getWearWeight(item.wear) > 0);
+        const picked = [];
+        const targetCount = Math.min(count, pool.length);
 
-    const FALLBACK_SVG = (label) => `data:image/svg+xml;utf8,` + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+        while (picked.length < targetCount && pool.length > 0) {
+          let totalWeight = 0;
+          for (const item of pool) totalWeight += getWearWeight(item.wear);
+          if (totalWeight <= 0) break;
+
+          let r = Math.random() * totalWeight;
+          let idx = pool.length - 1;
+          for (let i = 0; i < pool.length; i++) {
+            r -= getWearWeight(pool[i].wear);
+            if (r <= 0) {
+              idx = i;
+              break;
+            }
+          }
+          picked.push(pool.splice(idx, 1)[0]);
+        }
+        return picked;
+      }
+
+      function renderWeightsModal() {
+        const list = document.getElementById("weightsList");
+        const total = WEAR_META.reduce(
+          (sum, w) => sum + (Number(wearWeights[w.code]) || 0),
+          0,
+        );
+        list.innerHTML = WEAR_META.map(({ code, full }) => {
+          const val = Number(wearWeights[code]) || 0;
+          const pct = total > 0 ? ((val / total) * 100).toFixed(1) : "0.0";
+          return `
+          <div class="weight-row">
+            <label for="w_${code}">
+              <strong>${full} (${code})</strong>
+              <span class="weight-pct" id="pct_${code}">${pct}% chance</span>
+            </label>
+            <input type="number" min="0" max="100" step="1" class="weight-input" id="w_${code}" data-code="${code}" value="${val}" />
+          </div>
+        `;
+        }).join("");
+
+        const updatePercents = () => {
+          let sum = 0;
+          const vals = {};
+          for (const { code } of WEAR_META) {
+            const v = Math.max(0, Number(document.getElementById(`w_${code}`).value) || 0);
+            vals[code] = v;
+            sum += v;
+          }
+          for (const { code } of WEAR_META) {
+            const pct = sum > 0 ? ((vals[code] / sum) * 100).toFixed(1) : "0.0";
+            document.getElementById(`pct_${code}`).textContent = `${pct}% chance`;
+          }
+        };
+
+        list.querySelectorAll(".weight-input").forEach((inp) => {
+          inp.addEventListener("input", updatePercents);
+        });
+      }
+
+      function hasProxy() {
+        const raw = (PROXY_URL || "").trim();
+        return raw.length > 0 && !raw.includes("YOUR-WORKER-NAME");
+      }
+
+      function buildProxyUrl(marketHashName) {
+        const raw = PROXY_URL.trim();
+        const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+        const url = new URL(normalized);
+        url.searchParams.set("market_hash_name", marketHashName);
+        url.searchParams.append("markets", MARKET_SOURCE);
+        url.searchParams.append("markets", STEAM_SOURCE);
+        url.searchParams.set("currency", "USD");
+        return url.toString();
+      }
+
+      function setStatus(html) {
+        apiStatusEl.innerHTML = html;
+      }
+
+      function loadPriceCache() {
+        try {
+          const raw = localStorage.getItem(PRICE_CACHE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || Date.now() - parsed.ts > PRICE_CACHE_TTL_MS) return;
+          if (typeof parsed.rate === "number") usdToPln = parsed.rate;
+          priceMap = parsed.prices || {};
+        } catch (e) {
+          console.warn("Cache read failed:", e);
+        }
+      }
+
+      function savePriceCache() {
+        try {
+          localStorage.setItem(
+            PRICE_CACHE_KEY,
+            JSON.stringify({
+              ts: Date.now(),
+              rate: usdToPln,
+              prices: priceMap,
+            }),
+          );
+        } catch (e) {
+          console.warn("Cache write failed:", e);
+        }
+      }
+
+      async function fetchUsdToPln() {
+        try {
+          const res = await fetch("https://open.er-api.com/v6/latest/USD");
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.rates?.PLN) usdToPln = Number(data.rates.PLN);
+        } catch (_) {}
+      }
+
+      function classifyItem(name) {
+        const lower = name.toLowerCase();
+        if (lower.includes("glove") || lower.includes("hand wraps")) return "glove";
+        if (
+          lower.includes("knife") ||
+          lower.includes("karambit") ||
+          lower.includes("bayonet") ||
+          lower.includes("daggers")
+        )
+          return "knife";
+        return null;
+      }
+
+      function extractWearShort(marketHashName) {
+        if (marketHashName.includes("(Factory New)")) return "FN";
+        if (marketHashName.includes("(Minimal Wear)")) return "MW";
+        if (marketHashName.includes("(Field-Tested)")) return "FT";
+        if (marketHashName.includes("(Well-Worn)")) return "WW";
+        if (marketHashName.includes("(Battle-Scarred)")) return "BS";
+        return "VANILLA";
+      }
+
+      async function loadDynamicCatalog() {
+        try {
+          const res = await fetch(
+            "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json",
+          );
+          const data = await res.json();
+          const seen = new Set();
+          const items = [];
+
+          for (const entry of data) {
+            const rawName = entry.market_hash_name || entry.name;
+            if (!rawName || !rawName.startsWith("★")) continue;
+            const type = classifyItem(rawName);
+            if (!type) continue;
+
+            const baseHash = rawName.startsWith("★ ") ? rawName : `★ ${rawName}`;
+            const wear = extractWearShort(baseHash);
+            const hasExplicitWear = wear !== "VANILLA";
+            const isVanillaKnife = type === "knife" && !baseHash.includes("|");
+
+            const candidates =
+              hasExplicitWear || isVanillaKnife
+                ? [{ hash: baseHash, wear }]
+                : WEAR_META.map((w) => ({ hash: `${baseHash} (${w.full})`, wear: w.code }));
+
+            for (const c of candidates) {
+              if (type === "glove" && c.wear === "VANILLA") continue;
+              if (seen.has(c.hash)) continue;
+              seen.add(c.hash);
+
+              items.push({
+                hash: c.hash,
+                displayName: c.hash.replace(/^★\s*/, "").replace(/\s*\([^)]+\)$/, ""),
+                wear: c.wear,
+                type,
+                image: entry.image || null,
+              });
+            }
+          }
+
+          catalog = shuffle(items);
+
+          const pricedCount = catalog.filter(
+            (i) => priceMap[i.hash] && !priceMap[i.hash].missing,
+          ).length;
+          setStatus(
+            `Catalog loaded: <strong>${catalog.length}</strong> knives & gloves • ` +
+              `<span class="live">${pricedCount}</span> live-priced in cache` +
+              (hasProxy()
+                ? ""
+                : ' • <span class="warn">Set PROXY_URL to your https://*.workers.dev URL</span>'),
+          );
+          startGame();
+        } catch (e) {
+          console.error(e);
+          setStatus(`<span class="err">Failed to load dynamic catalog.</span>`);
+        }
+      }
+
+      async function fetchItemListing(hash) {
+        const url = buildProxyUrl(hash);
+        const res = await fetch(url);
+        if (res.status === 404) return { missing: true, ts: Date.now() };
+        if (res.status === 403) throw new Error("Proxy/API key rejected (403)");
+        if (res.status === 429) throw new Error("Rate limit or quota reached (429)");
+        if (!res.ok) return null;
+
+        const data = await res.json();
+        if (!Array.isArray(data?.listings) || data.listings.length === 0) {
+          return { missing: true, ts: Date.now() };
+        }
+
+        let market = null;
+        let steam = null;
+        for (const row of data.listings) {
+          if (typeof row.ask_price !== "number") continue;
+          const pln = Math.round(row.ask_price * usdToPln);
+          if (row.market === MARKET_SOURCE) market = pln;
+          if (row.market === STEAM_SOURCE) steam = pln;
+        }
+        if (market === null && steam === null) return { missing: true, ts: Date.now() };
+        return { market, steam, ts: Date.now() };
+      }
+
+      async function scanCatalogPrices() {
+        if (isScanning) return;
+        if (!hasProxy()) {
+          setStatus(
+            `<span class="warn">Set <code>PROXY_URL</code> to your <code>https://*.workers.dev</code> URL first.</span>`,
+          );
+          return;
+        }
+        if (catalog.length === 0) return;
+
+        isScanning = true;
+        scanBtn.disabled = true;
+        await fetchUsdToPln();
+
+        const cap = Number(document.getElementById("scanCap").value) || 30;
+        const uncachedKnives = catalog.filter(
+          (item) => item.type === "knife" && !priceMap[item.hash],
+        );
+        const uncachedGloves = catalog.filter(
+          (item) => item.type === "glove" && !priceMap[item.hash],
+        );
+
+        const half = Math.ceil(cap / 2);
+        const pickedKnives = weightedPickSample(uncachedKnives, half);
+        const pickedGloves = weightedPickSample(uncachedGloves, cap - pickedKnives.length);
+
+        if (pickedKnives.length + pickedGloves.length < cap) {
+          const pickedSet = new Set([...pickedKnives, ...pickedGloves].map((i) => i.hash));
+          const remaining = cap - pickedSet.size;
+          const extraKnives = uncachedKnives.filter((i) => !pickedSet.has(i.hash));
+          const extraGloves = uncachedGloves.filter((i) => !pickedSet.has(i.hash));
+          if (extraKnives.length > 0) {
+            pickedKnives.push(...weightedPickSample(extraKnives, remaining));
+          } else if (extraGloves.length > 0) {
+            pickedGloves.push(...weightedPickSample(extraGloves, remaining));
+          }
+        }
+
+        const targets = [];
+        for (let i = 0; i < Math.max(pickedKnives.length, pickedGloves.length); i++) {
+          if (pickedKnives[i]) targets.push(pickedKnives[i]);
+          if (pickedGloves[i]) targets.push(pickedGloves[i]);
+        }
+
+        if (targets.length === 0) {
+          const priced = Object.values(priceMap).filter((v) => v && !v.missing).length;
+          setStatus(
+            `<span class="live">● No uncached items left for current wear weights</span> (${priced} with live prices).`,
+          );
+          isScanning = false;
+          scanBtn.disabled = false;
+          startGame();
+          return;
+        }
+
+        let done = 0;
+        let found = 0;
+        let missing = 0;
+        const concurrency = 3;
+
+        try {
+          for (let i = 0; i < targets.length; i += concurrency) {
+            const batch = targets.slice(i, i + concurrency);
+            const results = await Promise.all(
+              batch.map(async (item) => {
+                const p = await fetchItemListing(item.hash);
+                return { item, p };
+              }),
+            );
+            for (const { item, p } of results) {
+              if (!p) continue;
+              priceMap[item.hash] = p;
+              if (p.missing) missing++;
+              else found++;
+            }
+            done += batch.length;
+            savePriceCache();
+            setStatus(
+              `Scanning 50/50 (weighted wears)... ${done}/${targets.length} checked (${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`,
+            );
+            await new Promise((r) => setTimeout(r, BATCH_DELAY_MS));
+          }
+
+          const totalPriced = Object.values(priceMap).filter((v) => v && !v.missing).length;
+          setStatus(
+            `<span class="live">● Scan complete</span> (${totalPriced} live-priced items cached • filter &le; ${state.maxPrice} PLN)`,
+          );
+          startGame();
+        } catch (err) {
+          savePriceCache();
+          const totalPriced = Object.values(priceMap).filter((v) => v && !v.missing).length;
+          setStatus(
+            `<span class="err">Scan stopped: ${err.message}.</span> Showing ${totalPriced} cached items.`,
+          );
+          startGame();
+        } finally {
+          isScanning = false;
+          scanBtn.disabled = false;
+        }
+      }
+
+      function getInBudgetPool() {
+        return catalog
+          .map((item) => {
+            const p = priceMap[item.hash];
+            if (!p || p.missing) return null;
+            const activePrice = state.src === "market" ? p.market : p.steam;
+            if (typeof activePrice !== "number" || activePrice > state.maxPrice) return null;
+            return { ...item, market: p.market, steam: p.steam };
+          })
+          .filter((item) => item && (state.cat === "all" || item.type === state.cat));
+      }
+
+      function buildBalancedPool(items, maxPrice, cat) {
+        const splitAndMix = (list) => {
+          const shuffled = weightedPickSample(list, list.length);
+          const high = shuffled.filter((s) => {
+            const p = state.src === "market" ? s.market : s.steam;
+            return p >= maxPrice * 0.65;
+          });
+          const low = shuffled.filter((s) => {
+            const p = state.src === "market" ? s.market : s.steam;
+            return p < maxPrice * 0.65;
+          });
+          const mixed = [];
+          let hi = 0,
+            lo = 0;
+          while (hi < high.length || lo < low.length) {
+            if (hi < high.length) mixed.push(high[hi++]);
+            if (hi < high.length) mixed.push(high[hi++]);
+            if (lo < low.length) mixed.push(low[lo++]);
+          }
+          return mixed;
+        };
+
+        if (cat !== "all") {
+          return splitAndMix(items);
+        }
+
+        const knives = splitAndMix(items.filter((s) => s.type === "knife"));
+        const gloves = splitAndMix(items.filter((s) => s.type === "glove"));
+        const balanced = [];
+        const maxPairs = Math.max(knives.length, gloves.length);
+        for (let i = 0; i < maxPairs; i++) {
+          if (knives[i]) balanced.push(knives[i]);
+          if (gloves[i]) balanced.push(gloves[i]);
+        }
+        return balanced;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function csgoskinsUrl(name) {
+        const slug = name
+          .toLowerCase()
+          .replace(/\s*\|\s*/g, "-")
+          .replace(/[^a-z0-9-]+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+        return `https://csgoskins.gg/items/${slug}`;
+      }
+
+      const FALLBACK_SVG = (label) =>
+        `data:image/svg+xml;utf8,` +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
         <rect width="320" height="180" rx="14" fill="#12141c" stroke="#2c3142" stroke-width="2"/>
         <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="14" font-weight="bold">${label}</text>
-      </svg>`
-    );
+      </svg>`,
+        );
 
-    function startGame() {
-      const pool = buildBalancedPool(getInBudgetPool(), state.maxPrice, state.cat);
-      state.total = pool.length;
-      state.round = 1;
-      document.getElementById('poolCountText').textContent = `${pool.length} in budget`;
+      function startGame() {
+        const pool = buildBalancedPool(getInBudgetPool(), state.maxPrice, state.cat);
+        state.total = pool.length;
+        state.round = 1;
+        document.getElementById("poolCountText").textContent = `${pool.length} in budget`;
 
-      const arena = document.getElementById('arena');
-      const winnerView = document.getElementById('winnerView');
+        const arena = document.getElementById("arena");
+        const winnerView = document.getElementById("winnerView");
 
-      if (pool.length < 2) {
-        arena.style.display = 'none';
-        winnerView.style.display = 'block';
-        winnerView.innerHTML = `
+        if (pool.length < 2) {
+          arena.style.display = "none";
+          winnerView.style.display = "block";
+          winnerView.innerHTML = `
           <h2>No skins in budget yet</h2>
           <p class="subtitle">Click <strong>Scan Catalog Prices</strong> to fetch live prices from your Worker proxy, or raise the PLN budget cap.</p>
         `;
-        return;
+          return;
+        }
+
+        state.left = pool.pop();
+        state.right = pool.pop();
+        state.queue = pool;
+        arena.style.display = "grid";
+        winnerView.style.display = "none";
+        renderArena();
       }
 
-      state.left = pool.pop();
-      state.right = pool.pop();
-      state.queue = pool;
-      arena.style.display = 'grid';
-      winnerView.style.display = 'none';
-      renderArena();
-    }
-
-    function renderCard(el, skin) {
-      const img = skin.image || FALLBACK_SVG(skin.type.toUpperCase());
-      el.innerHTML = `
+      function renderCard(el, skin) {
+        const img = skin.image || FALLBACK_SVG(skin.type.toUpperCase());
+        el.innerHTML = `
         <span class="badge-type">${skin.type}</span>
         <span class="badge-wear">${skin.wear}</span>
         <div class="img-wrap">
@@ -636,114 +1027,159 @@
         </div>
         <div class="skin-name">${skin.displayName}</div>
         <div class="price-row">
-          ${typeof skin.market === 'number' ? `<span class="price-pill">Market ${skin.market} PLN</span>` : ''}
-          ${typeof skin.steam === 'number' ? `<span class="price-pill steam">Steam ${skin.steam} PLN</span>` : ''}
+          ${typeof skin.market === "number" ? `<span class="price-pill">Market ${skin.market} PLN</span>` : ""}
+          ${typeof skin.steam === "number" ? `<span class="price-pill steam">Steam ${skin.steam} PLN</span>` : ""}
         </div>
       `;
-    }
-
-    function renderArena() {
-      if (!state.left || !state.right) return;
-      renderCard(document.getElementById('cardLeft'), state.left);
-      renderCard(document.getElementById('cardRight'), state.right);
-      const totalRounds = Math.max(1, state.total - 1);
-      document.getElementById('roundText').textContent = `Round ${state.round} / ${totalRounds}`;
-      document.getElementById('progressBar').style.width = `${Math.min(100, ((state.round - 1) / totalRounds) * 100)}%`;
-    }
-
-    function pick(side) {
-      const winner = side === 'left' ? state.left : state.right;
-      if (state.queue.length === 0) {
-        showWinner(winner);
-        return;
       }
-      state.round++;
-      const challenger = state.queue.pop();
-      if (side === 'left') state.right = challenger;
-      else state.left = challenger;
-      renderArena();
-    }
 
-    function showWinner(skin) {
-      document.getElementById('arena').style.display = 'none';
-      document.getElementById('progressBar').style.width = '100%';
-      const w = document.getElementById('winnerView');
-      w.style.display = 'block';
-      w.innerHTML = `
+      function renderArena() {
+        if (!state.left || !state.right) return;
+        renderCard(document.getElementById("cardLeft"), state.left);
+        renderCard(document.getElementById("cardRight"), state.right);
+        const totalRounds = Math.max(1, state.total - 1);
+        document.getElementById("roundText").textContent =
+          `Round ${state.round} / ${totalRounds}`;
+        document.getElementById("progressBar").style.width =
+          `${Math.min(100, ((state.round - 1) / totalRounds) * 100)}%`;
+      }
+
+      function pick(side) {
+        const winner = side === "left" ? state.left : state.right;
+        if (state.queue.length === 0) {
+          showWinner(winner);
+          return;
+        }
+        state.round++;
+        const challenger = state.queue.pop();
+        if (side === "left") state.right = challenger;
+        else state.left = challenger;
+        renderArena();
+      }
+
+      function showWinner(skin) {
+        document.getElementById("arena").style.display = "none";
+        document.getElementById("progressBar").style.width = "100%";
+        const w = document.getElementById("winnerView");
+        w.style.display = "block";
+        w.innerHTML = `
         <h2>Your Champion!</h2>
         <div class="subtitle">${skin.wear} • ${skin.type.toUpperCase()}</div>
         <div class="img-wrap"><img src="${skin.image || FALLBACK_SVG(skin.type.toUpperCase())}" alt="${skin.hash}" /></div>
         <div class="skin-name" style="font-size:1.25rem;">${skin.displayName}</div>
         <div class="price-row" style="margin-top:8px;">
-          ${typeof skin.market === 'number' ? `<span class="price-pill">Market ${skin.market} PLN</span>` : ''}
-          ${typeof skin.steam === 'number' ? `<span class="price-pill steam">Steam ${skin.steam} PLN</span>` : ''}
+          ${typeof skin.market === "number" ? `<span class="price-pill">Market ${skin.market} PLN</span>` : ""}
+          ${typeof skin.steam === "number" ? `<span class="price-pill steam">Steam ${skin.steam} PLN</span>` : ""}
         </div>
         <div class="winner-actions">
           <a class="btn-primary" href="${csgoskinsUrl(skin.displayName)}" target="_blank" rel="noopener">Check on csgoskins.gg</a>
           <button class="btn-secondary" onclick="startGame()">Play Again</button>
         </div>
       `;
-    }
+      }
 
-    document.getElementById('cardLeft').addEventListener('click', () => pick('left'));
-    document.getElementById('cardRight').addEventListener('click', () => pick('right'));
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-    scanBtn.addEventListener('click', scanCatalogPrices);
-    document.getElementById('clearCacheBtn').addEventListener('click', () => {
-      localStorage.removeItem(PRICE_CACHE_KEY);
-      priceMap = {};
-      setStatus(`Cache cleared. Ready to re-scan <strong>${catalog.length}</strong> catalog items.`);
-      startGame();
-    });
-
-    document.querySelectorAll('#catGroup .ctrl-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#catGroup .ctrl-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.cat = btn.dataset.cat;
+      // Event Listeners
+      document.getElementById("cardLeft").addEventListener("click", () => pick("left"));
+      document.getElementById("cardRight").addEventListener("click", () => pick("right"));
+      document.getElementById("restartBtn").addEventListener("click", startGame);
+      scanBtn.addEventListener("click", scanCatalogPrices);
+      document.getElementById("clearCacheBtn").addEventListener("click", () => {
+        localStorage.removeItem(PRICE_CACHE_KEY);
+        priceMap = {};
+        setStatus(
+          `Cache cleared. Ready to re-scan <strong>${catalog.length}</strong> catalog items.`,
+        );
         startGame();
       });
-    });
 
-    document.querySelectorAll('#srcGroup .ctrl-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#srcGroup .ctrl-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.src = btn.dataset.src;
+      document.querySelectorAll("#catGroup .ctrl-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("#catGroup .ctrl-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.cat = btn.dataset.cat;
+          startGame();
+        });
+      });
+
+      document.querySelectorAll("#srcGroup .ctrl-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("#srcGroup .ctrl-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.src = btn.dataset.src;
+          startGame();
+        });
+      });
+
+      document.getElementById("maxPrice").addEventListener("change", (e) => {
+        state.maxPrice = Number(e.target.value);
         startGame();
       });
-    });
 
-    document.getElementById('maxPrice').addEventListener('change', (e) => {
-      state.maxPrice = Number(e.target.value);
-      startGame();
-    });
-
-    document.getElementById('browseBtn').addEventListener('click', () => {
-      const pool = getInBudgetPool().sort((a, b) => (a[state.src] ?? 999999) - (b[state.src] ?? 999999));
-      document.getElementById('modalBody').innerHTML = pool.map(s => `
+      document.getElementById("browseBtn").addEventListener("click", () => {
+        const pool = getInBudgetPool().sort(
+          (a, b) => (a[state.src] ?? 999999) - (b[state.src] ?? 999999),
+        );
+        document.getElementById("modalBody").innerHTML =
+          pool
+            .map(
+              (s) => `
         <div class="pool-item">
           <div><strong>${s.displayName}</strong> <span style="color:var(--muted)">(${s.wear})</span></div>
           <div style="text-align:right; white-space:nowrap;">
-            <span style="color:var(--green); font-weight:700;">${s.market ?? '—'} PLN</span>
+            <span style="color:var(--green); font-weight:700;">${s.market ?? "—"} PLN</span>
             <span style="color:var(--muted)"> / </span>
-            <span style="color:var(--blue);">${s.steam ?? '—'}</span><br/>
+            <span style="color:var(--blue);">${s.steam ?? "—"}</span><br/>
             <a href="${csgoskinsUrl(s.displayName)}" target="_blank" rel="noopener">csgoskins.gg &rarr;</a>
           </div>
         </div>
-      `).join('') || '<p>No scanned skins match your current budget filter yet.</p>';
-      document.getElementById('modalBackdrop').style.display = 'flex';
-    });
+      `,
+            )
+            .join("") || "<p>No scanned skins match your current budget filter yet.</p>";
+        document.getElementById("modalBackdrop").style.display = "flex";
+      });
 
-    document.getElementById('closeModal').addEventListener('click', () => {
-      document.getElementById('modalBackdrop').style.display = 'none';
-    });
-    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modalBackdrop') e.target.style.display = 'none';
-    });
+      document.getElementById("closeModal").addEventListener("click", () => {
+        document.getElementById("modalBackdrop").style.display = "none";
+      });
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") e.target.style.display = "none";
+      });
 
-    loadPriceCache();
-    loadDynamicCatalog();
-  </script>
-</body>
+      // Wear Weights Modal
+      document.getElementById("weightsBtn").addEventListener("click", () => {
+        renderWeightsModal();
+        document.getElementById("weightsBackdrop").style.display = "flex";
+      });
+      document.getElementById("closeWeights").addEventListener("click", () => {
+        document.getElementById("weightsBackdrop").style.display = "none";
+      });
+      document.getElementById("weightsBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "weightsBackdrop") e.target.style.display = "none";
+      });
+      document.getElementById("resetWeightsBtn").addEventListener("click", () => {
+        wearWeights = { ...DEFAULT_WEAR_WEIGHTS };
+        renderWeightsModal();
+      });
+      document.getElementById("saveWeightsBtn").addEventListener("click", () => {
+        for (const { code } of WEAR_META) {
+          const val = Math.max(0, Number(document.getElementById(`w_${code}`).value) || 0);
+          wearWeights[code] = val;
+        }
+        saveWearWeights();
+        document.getElementById("weightsBackdrop").style.display = "none";
+        setStatus(
+          `Wear weights updated (BS:${wearWeights.BS} WW:${wearWeights.WW} FT:${wearWeights.FT} MW:${wearWeights.MW} FN:${wearWeights.FN}).`,
+        );
+        startGame();
+      });
+
+      loadWearWeights();
+      loadPriceCache();
+      loadDynamicCatalog();
+    </script>
+  </body>
 </html>
