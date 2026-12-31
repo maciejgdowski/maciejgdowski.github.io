@@ -459,8 +459,27 @@
       await fetchUsdToPln();
 
       const cap = Number(document.getElementById('scanCap').value) || 30;
-      const uncached = catalog.filter(item => !priceMap[item.hash]);
-      const targets = uncached.slice(0, cap);
+      const uncachedKnives = shuffle(catalog.filter(item => item.type === 'knife' && !priceMap[item.hash]));
+      const uncachedGloves = shuffle(catalog.filter(item => item.type === 'glove' && !priceMap[item.hash]));
+
+      const half = Math.ceil(cap / 2);
+      const pickedKnives = uncachedKnives.slice(0, half);
+      const pickedGloves = uncachedGloves.slice(0, cap - pickedKnives.length);
+
+      if (pickedKnives.length + pickedGloves.length < cap) {
+        const remaining = cap - (pickedKnives.length + pickedGloves.length);
+        if (uncachedKnives.length > pickedKnives.length) {
+          pickedKnives.push(...uncachedKnives.slice(pickedKnives.length, pickedKnives.length + remaining));
+        } else if (uncachedGloves.length > pickedGloves.length) {
+          pickedGloves.push(...uncachedGloves.slice(pickedGloves.length, pickedGloves.length + remaining));
+        }
+      }
+
+      const targets = [];
+      for (let i = 0; i < Math.max(pickedKnives.length, pickedGloves.length); i++) {
+        if (pickedKnives[i]) targets.push(pickedKnives[i]);
+        if (pickedGloves[i]) targets.push(pickedGloves[i]);
+      }
 
       if (targets.length === 0) {
         const priced = Object.values(priceMap).filter(v => v && !v.missing).length;
@@ -493,7 +512,7 @@
           }
           done += batch.length;
           savePriceCache();
-          setStatus(`Scanning via proxy... ${done}/${targets.length} checked (${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`);
+          setStatus(`Scanning 50/50 via proxy... ${done}/${targets.length} checked (${found} priced, ${missing} unlisted • 1 USD = ${usdToPln.toFixed(2)} PLN)`);
           await new Promise(r => setTimeout(r, BATCH_DELAY_MS));
         }
 
@@ -523,6 +542,42 @@
         .filter(item => item && (state.cat === 'all' || item.type === state.cat));
     }
 
+    function buildBalancedPool(items, maxPrice, cat) {
+      const splitAndMix = (list) => {
+        const shuffled = shuffle(list);
+        const high = shuffled.filter(s => {
+          const p = state.src === 'market' ? s.market : s.steam;
+          return p >= maxPrice * 0.65;
+        });
+        const low = shuffled.filter(s => {
+          const p = state.src === 'market' ? s.market : s.steam;
+          return p < maxPrice * 0.65;
+        });
+        const mixed = [];
+        let hi = 0, lo = 0;
+        while (hi < high.length || lo < low.length) {
+          if (hi < high.length) mixed.push(high[hi++]);
+          if (hi < high.length) mixed.push(high[hi++]);
+          if (lo < low.length) mixed.push(low[lo++]);
+        }
+        return mixed;
+      };
+
+      if (cat !== 'all') {
+        return splitAndMix(items);
+      }
+
+      const knives = splitAndMix(items.filter(s => s.type === 'knife'));
+      const gloves = splitAndMix(items.filter(s => s.type === 'glove'));
+      const balanced = [];
+      const maxPairs = Math.max(knives.length, gloves.length);
+      for (let i = 0; i < maxPairs; i++) {
+        if (knives[i]) balanced.push(knives[i]);
+        if (gloves[i]) balanced.push(gloves[i]);
+      }
+      return balanced;
+    }
+
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -545,7 +600,7 @@
     );
 
     function startGame() {
-      const pool = shuffle(getInBudgetPool());
+      const pool = buildBalancedPool(getInBudgetPool(), state.maxPrice, state.cat);
       state.total = pool.length;
       state.round = 1;
       document.getElementById('poolCountText').textContent = `${pool.length} in budget`;
