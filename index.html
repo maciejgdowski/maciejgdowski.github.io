@@ -377,7 +377,7 @@
     <header>
       <h1>CS2 <span>Skin Battle</span></h1>
       <div class="subtitle">
-        Dynamic knife & glove catalog — scans live prices and filters strictly to your PLN
+        Dynamic knife & glove catalog — scans live prices via proxy and filters to your PLN
         budget
       </div>
     </header>
@@ -443,10 +443,9 @@
 
     <script>
       // =========================================================================
-      // CONFIGURATION
+      // CONFIGURATION (GitHub Pages + Cloudflare Worker proxy)
       // =========================================================================
-      const CSMARKET_API_KEY = "csmarketapi_key_lkvkl22303p18vu7htnx";
-      const CSMARKET_LISTINGS_URL = "https://api.csmarketapi.com/v2/listings/latest/aggregate";
+      const PROXY_URL = "hello-world.maciekgdowski.workers.dev"; // e.g. "https://cs2-battle-proxy.<your-subdomain>.workers.dev"
       const MARKET_SOURCE = "CSFLOAT";
       const STEAM_SOURCE = "STEAMCOMMUNITY";
       const PRICE_CACHE_KEY = "cs2_dynamic_prices_v1";
@@ -454,8 +453,8 @@
       const BATCH_DELAY_MS = 350;
 
       let usdToPln = 4.19;
-      let catalog = []; // Dynamically built from ByMykel CSGO-API
-      let priceMap = {}; // hashName -> { market, steam, ts }
+      let catalog = [];
+      let priceMap = {};
       let isScanning = false;
 
       let state = {
@@ -472,8 +471,8 @@
       const apiStatusEl = document.getElementById("apiStatus");
       const scanBtn = document.getElementById("scanBtn");
 
-      function hasApiKey() {
-        return Boolean(CSMARKET_API_KEY && CSMARKET_API_KEY !== "YOUR_CSMARKETAPI_KEY_HERE");
+      function hasProxy() {
+        return Boolean(PROXY_URL && PROXY_URL.trim().length > 0);
       }
 
       function setStatus(html) {
@@ -566,18 +565,17 @@
             });
           }
 
-          // Prefer budget-friendly finishes/wears first so capped scans hit relevant items
           const wearRank = { BS: 0, WW: 1, FT: 2, VANILLA: 3, MW: 4, FN: 5 };
           items.sort((a, b) => (wearRank[a.wear] ?? 9) - (wearRank[b.wear] ?? 9));
           catalog = items;
 
           const pricedCount = catalog.filter((i) => Boolean(priceMap[i.hash])).length;
           setStatus(
-            `Catalog loaded: <strong>${catalog.length}</strong> dynamic knives & gloves • ` +
-              `<span class="live">${pricedCount}</span> live-priced in cache` +
-              (hasApiKey()
+            `Catalog loaded: <strong>${catalog.length}</strong> knives & gloves • ` +
+              `<span class="live">${pricedCount}</span> cached` +
+              (hasProxy()
                 ? ""
-                : ' • <span class="warn">Add CSMARKET_API_KEY to scan live prices</span>'),
+                : ' • <span class="warn">Set PROXY_URL in HTML to scan live prices on GitHub Pages</span>'),
           );
           startGame();
         } catch (e) {
@@ -587,9 +585,10 @@
       }
 
       async function fetchItemListing(hash) {
-        const url = `${CSMARKET_LISTINGS_URL}?key=${encodeURIComponent(CSMARKET_API_KEY)}&market_hash_name=${encodeURIComponent(hash)}&markets=${MARKET_SOURCE}&markets=${STEAM_SOURCE}&currency=USD`;
+        const base = PROXY_URL.replace(/\/+$/, "");
+        const url = `${base}/?market_hash_name=${encodeURIComponent(hash)}&markets=${MARKET_SOURCE}&markets=${STEAM_SOURCE}&currency=USD`;
         const res = await fetch(url);
-        if (res.status === 403) throw new Error("Invalid API key (403)");
+        if (res.status === 403) throw new Error("Proxy/API key rejected (403)");
         if (res.status === 429) throw new Error("Rate limit or quota reached (429)");
         if (!res.ok) return null;
         const data = await res.json();
@@ -609,9 +608,9 @@
 
       async function scanCatalogPrices() {
         if (isScanning) return;
-        if (!hasApiKey()) {
+        if (!hasProxy()) {
           setStatus(
-            `<span class="warn">Paste your CSMarketAPI key into <code>CSMARKET_API_KEY</code> first.</span>`,
+            `<span class="warn">Set <code>PROXY_URL</code> to your Cloudflare Worker URL first.</span>`,
           );
           return;
         }
@@ -622,7 +621,6 @@
         await fetchUsdToPln();
 
         const cap = Number(document.getElementById("scanCap").value) || 30;
-        // Prioritize uncached catalog items first
         const uncached = catalog.filter((item) => !priceMap[item.hash]);
         const targets = uncached.slice(0, cap);
 
@@ -658,14 +656,14 @@
             done += batch.length;
             savePriceCache();
             setStatus(
-              `Scanning live catalog prices... ${done}/${targets.length} checked (${found} priced • 1 USD = ${usdToPln.toFixed(2)} PLN)`,
+              `Scanning via proxy... ${done}/${targets.length} checked (${found} priced • 1 USD = ${usdToPln.toFixed(2)} PLN)`,
             );
             await new Promise((r) => setTimeout(r, BATCH_DELAY_MS));
           }
 
           const totalPriced = Object.keys(priceMap).length;
           setStatus(
-            `<span class="live">● Scan complete</span> (${totalPriced} live-priced items cached • strict filter &le; ${state.maxPrice} PLN)`,
+            `<span class="live">● Scan complete</span> (${totalPriced} live-priced items cached • filter &le; ${state.maxPrice} PLN)`,
           );
           startGame();
         } catch (err) {
@@ -734,7 +732,7 @@
           winnerView.style.display = "block";
           winnerView.innerHTML = `
           <h2>No skins in budget yet</h2>
-          <p class="subtitle">Click <strong>Scan Catalog Prices</strong> to fetch live prices from CSMarketAPI, or raise the PLN budget cap.</p>
+          <p class="subtitle">Deploy the Cloudflare Worker proxy, set <code>PROXY_URL</code>, and click <strong>Scan Catalog Prices</strong> (or raise the PLN budget cap).</p>
         `;
           return;
         }
